@@ -5,6 +5,7 @@ After installation of the DCCA model on your server, you can use the following s
 python Main_SNARE_seq.py
 
 The scripts will use the following structure to process your data. You can modify this NN structure to adapt your data.
+
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
                hidden2_1 = 128, layer_e_2 = [Nfeature2, 3000, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
                layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
