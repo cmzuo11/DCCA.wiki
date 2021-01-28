@@ -6,7 +6,6 @@ python Main_SNARE_seq.py
 
 The scripts will use the following structure to process your data. You can modify this NN structure to adapt your data.
 
-
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
 
                hidden2_1 = 128, layer_e_2 = [Nfeature2, 3000, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
@@ -16,6 +15,8 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
                ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1, 
 
                attention_loss = "Eucli" )
+
+Note: the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]. Besides, the encoder for the VAE of scATAC-seq data is [Nfeature2, 3000, 1500, 128, 4], the decoder is [4, Nfeature2]. The Euclidean distance was used to learn the attention map from scRNA-seq data. 
 
 # Results
 
