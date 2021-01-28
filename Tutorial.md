@@ -27,7 +27,7 @@ Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-l
 
 The 'Latent_umap.pdf' included two pictures of two latent features as follows:
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/DCCA_latent_Joint.png)![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/DCMA_latent_atac.png)
+![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/Cell_line_visualization.png)
 
 
 
