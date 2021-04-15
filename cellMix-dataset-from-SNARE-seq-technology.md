@@ -7,6 +7,8 @@ After the successful installation of the DCCA model on your server, you can use 
 > * load our defined function into R environment: source(./DCCA/Processing_data.R)
 > * Creat seurat object by scRNA-seq data: Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4)
 > * Select 500 HVGs: HVGs = VariableFeatures(Seurat_obj)
+3. Select the genomics loci of scATAC-seq data based on HVGs: nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 10000, species = "human")
+Finally, the variable nearby_loci is the peaks within their 100kbp upstream and gene body of 500 HVGs.
 
 ## Run DCCA model: 
 python Main_SNARE_seq.py
