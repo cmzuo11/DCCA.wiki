@@ -2,7 +2,7 @@
 
 After the successful installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
 
-## Preprocessing steps
+## Preprocessing steps (R script)
 
 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
@@ -24,11 +24,11 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100
 
 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
-## Run DCCA model: 
+## Run DCCA model (Python script): 
 
 python Main_SNARE_seq.py
 
-1. create a neural network structure based on the input data:
+1. create a neural network structure based on input two-omics data:
 
 ```
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
@@ -38,9 +38,10 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
                attention_loss = "Eucli" )
 ```
 
+Note:
 >* the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
 >* the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
->* 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to >transfer information; 
+>* 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; 
 >* 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
 2. Model fitting
@@ -55,11 +56,17 @@ NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader,
 save_checkpoint(model, model_file ) 
 ```
 
-4. load model
+4. load model to reproduce the result
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
+
+5. Predict cell clusters based on latent features by K-means 
+
+```
+cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
+``` 
 
 ## Results
 
