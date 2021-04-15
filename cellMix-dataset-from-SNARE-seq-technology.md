@@ -4,27 +4,21 @@ After the successful installation of the DCCA model on your server, you can use 
 ## Preprocessing steps
 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
-> * load our defined function into R environment: source(./DCCA/Processing_data.R)
-> * Creat seurat object by scRNA-seq data: Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4)
-> * Select 500 HVGs: HVGs = VariableFeatures(Seurat_obj)
-3. Select all peaks by HVGs: nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+> * source(./DCCA/Processing_data.R) # load our defined functions into R environment
+> * Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4) # creat seurat object by scRNA-seq data: 
+> * HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
+3. Select all peaks within HVGs: nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
 ## Run DCCA model: 
 python Main_SNARE_seq.py
 
 The scripts will use the following neural network structure (NN) to process your data. You can modify this NN structure to adapt your data.
-
-model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
-
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
-
-               layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
-
-               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1, 
-
-               attention_loss = "Eucli" )
-
+> model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
+>                hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
+>                layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
+>                ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
+>                attention_loss = "Eucli" )              
 Note: (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]; (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
 ## Results
