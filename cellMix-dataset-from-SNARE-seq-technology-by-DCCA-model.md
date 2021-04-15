@@ -83,7 +83,7 @@ Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-l
 
 The 'Latent_umap.pdf' included two pictures of two latent features as follows:
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/Cell_line_visualization.png)
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/CellLine_Latent_umap.png)
 
 ### Calculate TF motif scores.
 
