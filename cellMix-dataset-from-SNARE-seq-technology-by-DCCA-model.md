@@ -11,14 +11,12 @@ After the successful installation of the DCCA model on your server, you can use 
 ```
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
 
-Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 1000, nDim = 4) # creat seurat object by scRNA-seq 
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_file, nDim = 4, remove_HK = T) # creat seurat object by scRNA-seq 
 
-Seurat_obj = FindVariableFeatures(Seurat_obj, selection.method = 'vst', nfeatures = 500)
-
-HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
+HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs: 
 ```
 
-3. Select all peaks within HVGs: 
+3. Select all peaks within HVGs for human: 
 
 ```
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
