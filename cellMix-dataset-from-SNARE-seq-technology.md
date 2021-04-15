@@ -11,6 +11,7 @@ After the successful installation of the DCCA model on your server, you can use 
 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
 ## Run DCCA model: 
+
 python Main_SNARE_seq.py
 
 The scripts will use the following neural network structure (NN) to process your data. You can modify this NN structure to adapt your data.
@@ -18,7 +19,8 @@ The scripts will use the following neural network structure (NN) to process your
 >                hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
 >                layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
 >                ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
->                attention_loss = "Eucli" )              
+>                attention_loss = "Eucli" )
+          
 Note: (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]; (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
 ## Results
