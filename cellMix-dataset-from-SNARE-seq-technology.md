@@ -1,4 +1,5 @@
 ## Analysis pipeline for the cell line mixture dataset of SNARE-seq
+
 After the successful installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
 
 ## Preprocessing steps
@@ -9,7 +10,9 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ```
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
+
 Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4) # creat seurat object by scRNA-seq 
+
 HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
 ```
 
@@ -25,7 +28,7 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100
 
 python Main_SNARE_seq.py
 
-### 1. create a neural network structure based on the input data:
+1. create a neural network structure based on the input data:
 
 ```
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
@@ -35,24 +38,24 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
                attention_loss = "Eucli" )
 ```
 
-> (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
-> (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
-> (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to >transfer information; 
-> (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
+>* the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
+>* the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
+>* 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to >transfer information; 
+>* 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
-### 2. Model fitting
+2. Model fitting
 
 ``` 
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 ```
 
-### 3. Save model
+3. Save model
 
 ```
 save_checkpoint(model, model_file ) 
 ```
 
-### 4. load model
+4. load model
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
