@@ -1,9 +1,12 @@
 ## Analysis pipeline for the cell line mixture dataset of SNARE-seq
-After the installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
+After the successful installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
 
 ## Preprocessing steps
 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
-2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat packages.
+2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
+> * source(./DCCA/Processing_data.R)
+> * Creat seurat object by scRNA-seq data: Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4)
+> * HVGs = VariableFeatures(Seurat_obj)
 
 ## Run DCCA model: 
 python Main_SNARE_seq.py
