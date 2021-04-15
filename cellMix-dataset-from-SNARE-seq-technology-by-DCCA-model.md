@@ -70,7 +70,7 @@ model_new = load_checkpoint( model_file , model, args.use_cuda )
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 ``` 
 
-## Results
+## Results (R script)
 
 ### Visualization
 
