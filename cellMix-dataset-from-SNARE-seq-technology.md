@@ -20,7 +20,8 @@ After the successful installation of the DCCA model on your server, you can use 
 python Main_SNARE_seq.py
 
 ### 1. create a neural network structure based on the input data:
-> model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
+
+*** model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
                  hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
                  layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
                  ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
