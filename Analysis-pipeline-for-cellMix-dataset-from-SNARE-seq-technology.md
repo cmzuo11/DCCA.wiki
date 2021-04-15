@@ -1,14 +1,17 @@
-# Cell line mixture datasets of SNARE-seq
+# Cell line mixture dataset of SNARE-seq
 After installation of the DCCA model on your server, you can use the following scripts to analyze your data.
+
+# Preprocessing steps
+Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number:[GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
 # Run DCCA model: 
 python Main_SNARE_seq.py
 
-The scripts will use the following NN structure to process your data. You can modify this NN structure to adapt your data.
+The scripts will use the following neural network structure (NN) to process your data. You can modify this NN structure to adapt your data.
 
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
 
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 3000, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
+               hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
 
                layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
 
@@ -16,7 +19,7 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
 
                attention_loss = "Eucli" )
 
-Note: the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]. Besides, the encoder for the VAE of scATAC-seq data is [Nfeature2, 3000, 1500, 128, 4], the decoder is [4, Nfeature2]. The Euclidean distance was used to learn the attention map from scRNA-seq data. 
+Note: (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]; (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
 # Results
 
