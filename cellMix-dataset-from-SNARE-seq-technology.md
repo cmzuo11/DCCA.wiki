@@ -6,12 +6,18 @@ After the successful installation of the DCCA model on your server, you can use 
 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
 2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
-> * source(./DCCA/Processing_data.R) # load our defined functions into R environment
-> * Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4) # creat seurat object by scRNA-seq 
-> * HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
+
+```
+source(./DCCA/Processing_data.R) # load our defined functions into R environment
+Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4) # creat seurat object by scRNA-seq 
+HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
+```
 
 3. Select all peaks within HVGs: 
-> * nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+
+```
+nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+```
 
 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
@@ -34,14 +40,23 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
 > (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to >transfer information; 
 > (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
-### 2. Model fitting 
-> NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
+### 2. Model fitting
+
+``` 
+NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
+```
 
 ### 3. Save model
-> save_checkpoint(model, model_file ) 
+
+```
+save_checkpoint(model, model_file ) 
+```
 
 ### 4. load model
-> model_new = load_checkpoint( model_file , model, args.use_cuda )
+
+```
+model_new = load_checkpoint( model_file , model, args.use_cuda )
+```
 
 ## Results
 
@@ -49,15 +64,20 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
 
 Generating UMAP visualization based on latent features of two-omics data:
 
->Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-latent.csv', 
+```
+Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-latent.csv', 
                       './Example_test/cell_metadata.txt','./Example_test/Latent_umap.pdf' )
+```
 
 The 'Latent_umap.pdf' included two pictures of two latent features as follows:
 
 ![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/Cell_line_visualization.png)
 
 ### Calculate TF motif scores.
+
+```
 Calculate_TF_score('./Example_test/scATAC-norm.csv', './Example_test/cell_metadata.txt', out_file,  species = "human").
+```
 
 ![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/DCCA_motif_score.png)
 
