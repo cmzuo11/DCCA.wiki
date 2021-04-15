@@ -2,12 +2,17 @@
 After the successful installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
 
 ## Preprocessing steps
+
 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
+
 2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
 > * source(./DCCA/Processing_data.R) # load our defined functions into R environment
 > * Seurat_obj = Select_HVGs_from_scRNA(scRNA_file,'vst', nFeature = 500, nDim = 4) # creat seurat object by scRNA-seq 
 > * HVGs = VariableFeatures(Seurat_obj) # select 500 HVGs: 
-3. Peak selection: nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+
+3. Select all peaks within HVGs: 
+> * nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+
 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
 ## Run DCCA model: 
@@ -21,14 +26,20 @@ python Main_SNARE_seq.py
 >                ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
 >                attention_loss = "Eucli" )
 
-Note: (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1]; (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
+> Note: (1) the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
+> (2) the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
+> (3) 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to >transfer information; 
+> (4) 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
 2. Model fitting 
 > NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 
 3. Save model
-> save_checkpoint(model, model_name ) 
- 
+> save_checkpoint(model, model_file ) 
+
+4. load model
+> model_new = load_checkpoint( model_file , model, args.use_cuda )
+
 ## Results
 
 ### Visualization
