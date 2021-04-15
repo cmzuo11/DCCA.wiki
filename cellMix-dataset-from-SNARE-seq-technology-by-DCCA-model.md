@@ -56,7 +56,7 @@ NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader,
 save_checkpoint(model, model_file ) 
 ```
 
-4. load model to reproduce the result
+4. Load model to reproduce the result
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
