@@ -129,4 +129,7 @@ save_checkpoint(model, "PoE_cell.pth.tar")
 # load model to reproduce the result
 load_checkpoint( './PoE_cell.pth.tar', model, device)
 
+# get the training results
+latent_z, recon_x1, norm_x1, recon_x_2, norm_x2 = model.Denoise_batch(total_loader) # latent_z for the joint-learning features
+
 ```
