@@ -10,9 +10,7 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ```
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
-
 Seurat_obj = Create_Seurat_from_scRNA(scRNA_file, nDim = 4, remove_HK = T) # creat seurat object by scRNA-seq 
-
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs: 
 ```
 
