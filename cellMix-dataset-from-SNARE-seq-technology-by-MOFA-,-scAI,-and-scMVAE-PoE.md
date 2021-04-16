@@ -97,3 +97,23 @@ scAI_outs = reducedDims(scAI_outs, method = "umap", dim.use = NULL)
 
 save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model to reproduce results
 ```
+
+## Run scMVAE-PoE model (Python script)
+
+#### 1. Install scAI based on [instructions](https://github.com/cmzuo11/scMVAE) 
+
+#### 2. Run scMVAE-PoE model with the following code:
+
+```
+model  = scMVAE_POE ( encoder_1       = [Nfeature, 128], hidden_1        = 128, 
+		      Z_DIMS          = 4,               decoder_share   = [128],
+		      share_hidden    = 64,              decoder_1       = [4, 128], 
+		      hidden_2        = 128,             encoder_l       = [ Nfeature, 128 ],
+		      hidden3         = 128,             encoder_2       = [Nfeature1, 1024, 128], 
+		      hidden_4        = 128,             encoder_l1      = [Nfeature1, 128], 
+		      hidden3_1       = 128,             decoder_2       = [4, 128],
+		      hidden_5        = 128,             drop_rate       = 0.1, 
+		      log_variational = True,            Type            = "ZINB", 
+		      device          = device,          n_centroids     = 4, 
+		      penality        = "GMM",           model           = 0  )
+```
