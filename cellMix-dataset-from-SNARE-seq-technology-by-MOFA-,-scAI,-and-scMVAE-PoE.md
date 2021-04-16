@@ -100,11 +100,12 @@ save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model to reproduce resu
 
 ## Run scMVAE-PoE model (Python script)
 
-#### 1. Install scAI based on [instructions](https://github.com/cmzuo11/scMVAE) 
+#### 1. Install scMVAE based on [instructions](https://github.com/cmzuo11/scMVAE) 
 
 #### 2. Run scMVAE-PoE model with the following code:
 
 ```
+# creat neural network for scMVAE-PoE
 model  = scMVAE_POE ( encoder_1       = [Nfeature, 128], hidden_1        = 128, 
 		      Z_DIMS          = 4,               decoder_share   = [128],
 		      share_hidden    = 64,              decoder_1       = [4, 128], 
@@ -116,4 +117,16 @@ model  = scMVAE_POE ( encoder_1       = [Nfeature, 128], hidden_1        = 128,
 		      log_variational = True,            Type            = "ZINB", 
 		      device          = device,          n_centroids     = 4, 
 		      penality        = "GMM",           model           = 0  )
+
+# model training
+train( args, adata, infer_data, model, train_index, test_index, lib_mean, lib_var, 
+       lib_mean1, lib_var1, adata.obs['Group'], 0.0001, 1, "ZINB", "ZINB", device, 
+       scale_factor = 4 )
+
+# save model
+save_checkpoint(model, "PoE_cell.pth.tar")
+
+# load model to reproduce the result
+load_checkpoint( './PoE_cell.pth.tar', model, device)
+
 ```
