@@ -23,13 +23,13 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 
 #### 4. Save scRNA-seq (with HVGs * cells) and scATAC-seq (with nearby_loci * cells) data into disk 
 
 ```
-write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = 'scRNA_seq_SNARE.tsv', sep="\t", quote=F)
-write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = 'scATAC_seq_SNARE.txt', sep="\t", quote=F)
+write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
+write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
 ```
 
 ## Run DCCA model (Python script): 
 
-python Main_SNARE_seq.py 
+python Main_SNARE_seq.py # The program will read two-omics, create a neural network, train model, save model, predict and save results  
 
 #### 1. create a neural network structure based on input two-omics data:
 
