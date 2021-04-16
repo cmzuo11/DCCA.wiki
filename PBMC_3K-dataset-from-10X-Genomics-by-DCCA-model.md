@@ -121,11 +121,13 @@ cell_speci_net = Generate_cell_type_regulon(Infer_net)
 
 ```
 regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, Seurat_obj[["Cell_type"]])
-sum_activity = NULL
-unique_cls   = unique(cell_cluster)
+
+Norma_acti_data = NormalizeData(regulon_activity_cells, 0, 1)
+sum_activity    = NULL
+unique_cls      = unique(cell_cluster)
 for(zz in 1:length(unique_cls))
 {
-  sum_activity = cbind(sum_activity, apply(regulon_activity_cells[,which(cell_ss==unique_cls[zz])], 1, median))
+  sum_activity = cbind(sum_activity, apply(Norma_acti_data[,which(cell_ss==unique_cls[zz])], 1, median))
 }
 
 row.names(sum_activity) = unique_tfs
@@ -146,4 +148,4 @@ pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row",
                  colorRampPalette(colors = c("white","tomato2"))(length(bk)/2)), breaks=bk )
 ````
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/pBMC_3k_TF_score.png)
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/DCCA_TF_activity_median.png)
