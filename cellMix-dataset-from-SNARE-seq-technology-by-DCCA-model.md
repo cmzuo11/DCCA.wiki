@@ -20,7 +20,7 @@ HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatu
 # Select all peaks within 100kbp upstream and gene body of HVGs for human
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
 
-# Save scRNA-seq (with HVGs * cells) and scATAC-seq (with nearby_loci * cells) data 
+# Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
 write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
 
