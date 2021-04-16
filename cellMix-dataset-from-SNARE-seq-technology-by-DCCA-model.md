@@ -4,9 +4,9 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ## Preprocessing steps (R script)
 
-1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
+#### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
-2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
+#### 2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
 
 ```
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
@@ -14,19 +14,19 @@ Seurat_obj = Create_Seurat_from_scRNA(scRNA_file, nDim = 4, remove_HK = T) # cre
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs: 
 ```
 
-3. Select all peaks within HVGs for human: 
+#### 3. Select all peaks within HVGs for human: 
 
 ```
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
 ```
 
-4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
+#### 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
 
 ## Run DCCA model (Python script): 
 
 python Main_SNARE_seq.py
 
-####1. create a neural network structure based on input two-omics data:
+#### 1. create a neural network structure based on input two-omics data:
 
 ```
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
@@ -52,19 +52,19 @@ Note:
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 ```
 
-3. Save model
+#### 3. Save model
 
 ```
 save_checkpoint(model, model_file ) 
 ```
 
-4. Load model to reproduce the result
+#### 4. Load model to reproduce the result
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
 
-5. Predict cell clusters based on latent features by K-means 
+#### 5. Predict cell clusters based on latent features by K-means 
 
 ```
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
