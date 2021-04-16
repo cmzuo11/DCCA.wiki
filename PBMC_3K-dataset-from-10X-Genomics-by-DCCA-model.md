@@ -88,7 +88,7 @@ Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-l
 
 The 'Latent_umap.pdf' included two pictures of two latent features as follows:
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/PBMC_3K_latent_visualization.pdf)
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/PBMC_3K_latent_visualization.png)
 
 ### Calculate TF motif scores.
 
@@ -96,6 +96,50 @@ The 'Latent_umap.pdf' included two pictures of two latent features as follows:
 Calculate_TF_score('./Example_test/scATAC-norm.csv', './Example_test/cell_metadata.txt', out_file,  species = "human").
 ```
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Example_test/DCCA_motif_score.png)
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/pBMC_3k_TF_score.png)
 
+### Infer network
+ 
+```
+Infer_net = Infer_network(rna_data, atac_data, gene_loci_data, cluster, match_data)
+```
 
+### Extract cell-type-specific network
+
+```
+cell_speci_net = Generate_cell_type_regulon(Infer_net)
+```
+
+### Activity of regulon
+
+```
+regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, cell_cluster)
+sum_activity = NULL
+unique_cls   = unique(cell_cluster)
+for(zz in 1:length(unique_cls))
+{
+  sum_activity = cbind(sum_activity, apply(normal_devi_data[,which(cell_ss==unique_cls[zz])], 1, median))
+}
+
+row.names(sum_activity) = unique_tfs
+colnames(sum_activity)  = unique_cls
+
+my_sample_col <- data.frame(  Label = unique_cls)
+row.names(my_sample_col) <- unique_cls
+
+TF_names = c("CUX2", "JUN","EBF1","CEBPD","RUNX2", "RORA", "MYBL1", "SPI1", "TCF7L2",
+             "ELF3", "TCF4", "MEF2C", "SPIB", "IRF8", "TFEC", "SOX4", "PPARG", "POU6F2",
+             "PAX5", "TP63", "EGR1", "FOSL1", "ERG", "HLF", "PBX1", "KLF5", "GLIS3", "LEF1",
+             "NFIA", "FOXP3", "ESRRB")
+
+bk <- c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
+
+pdf("PoE_TF_activity_median_by_DCCA.pdf", width = 10, height = 6)
+pheatmap(sum_activity[match(TF_names, row.names(sum_activity)),], cluster_rows = F, cluster_cols =F, scale="row",
+         annotation_col = my_sample_col, annotation_colors = ann_colors,
+         show_rownames=T, treeheight_row = F, fontsize_row = 7, clustering_distance_rows = "euclidean",
+         fontsize_col = 10, show_colnames = F,angle_col = 90, main="", cex.main=2,
+         color=c(colorRampPalette(colors = c("dodgerblue","white"))(length(bk)/2),
+                 colorRampPalette(colors = c("white","tomato2"))(length(bk)/2)), breaks=bk )
+dev.off()
+````
