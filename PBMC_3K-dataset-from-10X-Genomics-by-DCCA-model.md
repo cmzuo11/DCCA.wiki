@@ -21,8 +21,10 @@ HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatu
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
 
 # Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
-write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
-write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
+used_rna  = scRNA_data[match(HVGs, row.names(scRNA_data)),]
+used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
+write.table(used_rna, file = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
+write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
 
 ```
 
@@ -81,6 +83,10 @@ cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 Generating UMAP visualization based on latent features of two-omics data:
 
 ```
+color_PBMC    = c("CD14 Mono"="#B97E4C", "CD16 Mono"="#A061E2", "B intermediate"="#E5E02F", "B memory"="#5DB8EA", 
+                  "B naive"= "#33A02C" ,"CD4 Naive"="#D0021B", "CD4 TCM"="#F5A623", "CD4 TEM"="#517E1E", "CD8 Naive"="#686BEC",
+                  "CD8 TEM" = "dodgerblue", "cDC2" = "tomato2", "gdT" = "#BF43D9", "MAIT" = "palegreen", "NK"="cyan2", 
+                  "pDC" = "chocolate1", "Treg" ="plum2" )
 Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-latent.csv', 
                      './Example_test/cell_metadata.txt','./Example_test/Latent_umap.pdf',
                      color_PBMC )
@@ -101,7 +107,8 @@ Calculate_TF_score('./Example_test/scATAC-norm.csv', './Example_test/cell_metada
 ### Infer network
  
 ```
-Infer_net = Infer_network(rna_data, atac_data, gene_loci_data, cluster, match_data)
+match_data = TF_loci_mapping(used_atac, species = "human")
+Infer_net  = Infer_network(used_rna, used_atac, df_genes_loci, Seurat_obj[["Cell_type"]], match_data)
 ```
 
 ### Extract cell-type-specific network
@@ -113,33 +120,30 @@ cell_speci_net = Generate_cell_type_regulon(Infer_net)
 ### Activity of regulon
 
 ```
-regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, cell_cluster)
+regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, Seurat_obj[["Cell_type"]])
 sum_activity = NULL
 unique_cls   = unique(cell_cluster)
 for(zz in 1:length(unique_cls))
 {
-  sum_activity = cbind(sum_activity, apply(normal_devi_data[,which(cell_ss==unique_cls[zz])], 1, median))
+  sum_activity = cbind(sum_activity, apply(regulon_activity_cells[,which(cell_ss==unique_cls[zz])], 1, median))
 }
 
 row.names(sum_activity) = unique_tfs
 colnames(sum_activity)  = unique_cls
 
-my_sample_col <- data.frame(  Label = unique_cls)
-row.names(my_sample_col) <- unique_cls
+my_sample_col            = data.frame(  Label = unique_cls)
+row.names(my_sample_col) = unique_cls
 
-TF_names = c("CUX2", "JUN","EBF1","CEBPD","RUNX2", "RORA", "MYBL1", "SPI1", "TCF7L2",
-             "ELF3", "TCF4", "MEF2C", "SPIB", "IRF8", "TFEC", "SOX4", "PPARG", "POU6F2",
-             "PAX5", "TP63", "EGR1", "FOSL1", "ERG", "HLF", "PBX1", "KLF5", "GLIS3", "LEF1",
-             "NFIA", "FOXP3", "ESRRB")
+bk = c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
 
-bk <- c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
+ann_colors = list( Label = color_PBMC )
 
-pdf("PoE_TF_activity_median_by_DCCA.pdf", width = 10, height = 6)
-pheatmap(sum_activity[match(TF_names, row.names(sum_activity)),], cluster_rows = F, cluster_cols =F, scale="row",
+pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row",
          annotation_col = my_sample_col, annotation_colors = ann_colors,
          show_rownames=T, treeheight_row = F, fontsize_row = 7, clustering_distance_rows = "euclidean",
          fontsize_col = 10, show_colnames = F,angle_col = 90, main="", cex.main=2,
          color=c(colorRampPalette(colors = c("dodgerblue","white"))(length(bk)/2),
                  colorRampPalette(colors = c("white","tomato2"))(length(bk)/2)), breaks=bk )
-dev.off()
 ````
+
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/pBMC_3k_TF_score.png)
