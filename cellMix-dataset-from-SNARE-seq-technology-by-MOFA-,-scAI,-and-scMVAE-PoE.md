@@ -40,7 +40,7 @@ mofa            = impute(mofa,views = "all", groups = "all", factors = "all", ad
 RNA_imputation  = mofa@imputed_data$RNA$group1$mean
 ATAC_imputation = mofa@imputed_data$ATAC$group1$mean
   
-save(mofa, file = "CellMixture_mofa2.RData" ) # save model for reproduce results
+save(mofa, file = "CellMixture_mofa2.RData" ) # save model to reproduce results
 
 ``` 
 
@@ -95,5 +95,5 @@ atac_agrr = scAI_outs@agg.data
 latent_matrix = t(scAI_outs@fit$H) 
 scAI_outs = reducedDims(scAI_outs, method = "umap", dim.use = NULL)
 
-save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model for reproduce results
+save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model to reproduce results
 ```
