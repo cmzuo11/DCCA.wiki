@@ -40,6 +40,6 @@ mofa            = impute(mofa,views = "all", groups = "all", factors = "all", ad
 RNA_imputation  = mofa@imputed_data$RNA$group1$mean
 ATAC_imputation = mofa@imputed_data$ATAC$group1$mean
   
-save(mofa, file = "CellMixture_mofa2.RData" )
+save(mofa, file = "CellMixture_mofa2.RData" ) # save model for reproduce results
 
 ``` 
