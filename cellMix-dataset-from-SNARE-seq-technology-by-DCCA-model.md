@@ -6,25 +6,24 @@ After the successful installation of the DCCA model on your server, you can use 
 
 #### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
-#### 2. Select the highly variable genes (HVGs) based on scRNA-seq data by Seurat package. Specifically:
+#### 2. Feature selection:
 
 ```
+library('Seurat')
+
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # creat seurat object by scRNA-seq 
+
+# Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # remove housekeeping genes
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs by 'vst' 
-```
 
-#### 3. Select all peaks within HVGs for human: 
+# Select all peaks within 100kbp upstream and gene body of HVGs for human
+nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
 
-```
-nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human") # nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs. 
-```
-
-#### 4. Save scRNA-seq (with HVGs * cells) and scATAC-seq (with nearby_loci * cells) data into disk 
-
-```
+# Save scRNA-seq (with HVGs * cells) and scATAC-seq (with nearby_loci * cells) data 
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
 write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
+
 ```
 
 ## Run DCCA model (Python script): 
