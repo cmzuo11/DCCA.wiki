@@ -49,6 +49,8 @@ save(mofa, file = "CellMixture_mofa2.RData" ) # save model for reproduce results
 #### 1. Install scAI based on [instructions](https://github.com/sqjin/scAI) 
 
 #### 2. Run scAI model with the following code:
+
+```
 library(scAI)
 library(dplyr)
 library(cowplot)
@@ -92,3 +94,4 @@ latent_matrix = t(scAI_outs@fit$H)
 scAI_outs = reducedDims(scAI_outs, method = "umap", dim.use = NULL)
 
 save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model for reproduce results
+```
