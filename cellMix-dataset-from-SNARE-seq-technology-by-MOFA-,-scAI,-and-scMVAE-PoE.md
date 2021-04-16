@@ -4,4 +4,10 @@ The preprocessing step is the same as [cellMix dataset from SNARE seq technology
 
 ## Run MOFA+ model (R script)
 
-1. [Install MOFA+](https://biofam.github.io/MOFA2/installation.html) 
+1. Install MOFA+ based on [instructions](https://biofam.github.io/MOFA2/installation.html) 
+
+2. Run following code to run MOFA+ model:
+
+```
+
+``` 
