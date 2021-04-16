@@ -10,21 +10,26 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ```
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_file, nDim = 4, remove_HK = T) # creat seurat object by scRNA-seq 
-HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs: 
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # creat seurat object by scRNA-seq 
+HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs by 'vst' 
 ```
 
 #### 3. Select all peaks within HVGs for human: 
 
 ```
-nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100000, species = "human")
+nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human") # nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs. 
 ```
 
-#### 4. Finally, nearby_loci includes all peaks within their 100kbp upstream and gene body of 500 HVGs.
+#### 4. Save scRNA-seq (with HVGs * cells) and scATAC-seq (with nearby_loci * cells) data into disk 
+
+```
+write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = 'scRNA_seq_SNARE.tsv', sep="\t", quote=F)
+write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = 'scATAC_seq_SNARE.txt', sep="\t", quote=F)
+```
 
 ## Run DCCA model (Python script): 
 
-python Main_SNARE_seq.py
+python Main_SNARE_seq.py 
 
 #### 1. create a neural network structure based on input two-omics data:
 
