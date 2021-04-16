@@ -26,7 +26,7 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, all_loci, width = 100
 
 python Main_SNARE_seq.py
 
-1. create a neural network structure based on input two-omics data:
+####1. create a neural network structure based on input two-omics data:
 
 ```
 model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
@@ -37,6 +37,7 @@ model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_
 ```
 
 Note:
+
 (1). the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
 
 (2). the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
@@ -45,7 +46,7 @@ Note:
 
 (4). 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
-2. Model fitting
+#### 2. Model fitting
 
 ``` 
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
