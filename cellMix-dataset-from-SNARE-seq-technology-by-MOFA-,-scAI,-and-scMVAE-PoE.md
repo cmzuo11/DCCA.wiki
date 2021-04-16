@@ -62,7 +62,9 @@ library("RcppArmadillo")
 library("RcppEigen")
 library("ggplot2")
 
-# After installing scAI, I have an error regarding matrix multiply. scAI works when using the following code. If you don't have an error, please don't perform it
+# After installing scAI, I have an error regarding matrix multiply. scAI works when using the following code. 
+If you don't have an error, please don't perform it
+
 sourceCpp("./Utilities/matrix_multiplication.cpp")
 
 data      = list(RNA = scRNA_data[match(HVGs, row.names(scRNA_data)),], 
