@@ -81,8 +81,10 @@ cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 Generating UMAP visualization based on latent features of two-omics data:
 
 ```
+colo_cellLine = c("BJ" = "chartreuse3", "GM" = "coral2", "H1" = "dodgerblue", "K562"= "cyan3")
 Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-latent.csv', 
-                      './Example_test/cell_metadata.txt','./Example_test/Latent_umap.pdf' )
+                     './Example_test/cell_metadata.txt','./Example_test/Latent_umap.pdf',
+                     colo_cellLine )
 ```
 
 The 'Latent_umap.pdf' included two pictures of two latent features as follows:
