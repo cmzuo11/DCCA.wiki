@@ -1,12 +1,12 @@
 ## Analysis pipeline for the mouse_gastrulation of scNMT-seq technology
 
-After the successful installation of the DCCA model on your server, you can use the following steps to analyze the cellMix data.
+After the successful installation of the DCCA model on your server, you can use the following steps to analyze the mouse_gastrulation data.
 
 ## Preprocessing steps (R script)
 
-#### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
+#### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE109262](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE109262)
 
-#### 2. Feature selection:
+#### 2. Feature selection for scRNA-seq (R script)
 
 ```
 library('Seurat')
@@ -14,15 +14,22 @@ library('Seurat')
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
 
 # Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # remove housekeeping genes
-HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs by 'vst' 
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = F) # remove housekeeping genes
+HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1000) # select 500 HVGs by 'vst' 
+```
 
-# Select all peaks within 100kbp upstream and gene body of HVGs for human
-nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
+#### 3. Feature selection for scMethylation in promoter region 
+
+```
+library(reticulate)
+source_python('./DCCA/utilities.py')
+scMethy_score = utilies$Feature_selection_by_Laplace( scMethy_file, scMethy_order )
+scMethy_hv    = row.names(scMethy_data)[order(scMethy_score, decreasing = T)]
+``` 
 
 # Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
-write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
+write.table(scMethy_data[match(scMethy_hv, row.names(scMethy_data)),], file = './Example_test/scMethylation_SNARE.txt', sep="\t", quote=F)
 
 ```
 
@@ -33,22 +40,28 @@ python Main_SNARE_seq.py # The program will read two-omics, create a neural netw
 #### 1. create a neural network structure based on input two-omics data:
 
 ```
-model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
-               layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
-               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
+#seting learning rate for two-omcis data
+args.lr1   = 0.001
+args.flr1  = 0.0001
+args.lr2   = 0.001 
+args.flr2  = 0.0001
+
+model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
+               hidden2_1 = 128, layer_e_2 = [Nfeature2, 128], hidden1_2 = 128, Zdim_2 = 10,
+               layer_d_2 = [10, 128], hidden2_2 = 128, args = args, ground_truth = label_ground_truth,
+               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Gaussian1", cycle = 1,
                attention_loss = "Eucli" )
 ```
 
 Note:
 
-(1). the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 4], and the decoder is [4, 128, Nfeature1];
+(1). the encoder for the VAE of scRNA-seq data is [Nfeature1, 128, 10], and the decoder is [10, 128, Nfeature1];
 
-(2). the encoder for the VAE of scATAC-seq data is [Nfeature2, 1500, 128, 4], and the decoder is [4, Nfeature2]; 
+(2). the encoder for the VAE of scATAC-seq data is [Nfeature2, 128, 10], and the decoder is [10, 128， Nfeature2]; 
 
 (3). 'attention_loss' indicates that Euclidean distance was used to transfer attention between two-omics data. You can replace "Eucli" with 'L1' when using L1-norm as a distance to transfer information; 
 
-(4). 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
+(4). 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scMethylation data. 
 
 #### 2. Model fitting
 
