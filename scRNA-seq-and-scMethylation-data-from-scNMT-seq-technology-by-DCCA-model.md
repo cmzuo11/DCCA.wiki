@@ -27,6 +27,7 @@ scMethy_score = utilies$Feature_selection_by_Laplace( scMethy_file, scMethy_orde
 scMethy_hv    = row.names(scMethy_data)[order(scMethy_score, decreasing = T)]
 ``` 
 
+```
 # Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
 write.table(scMethy_data[match(scMethy_hv, row.names(scMethy_data)),], file = './Example_test/scMethylation_SNARE.txt', sep="\t", quote=F)
