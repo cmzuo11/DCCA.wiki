@@ -42,16 +42,11 @@ python Main_SNARE_seq.py # The program will read two-omics, create a neural netw
 
 ```
 #seting learning rate for two-omcis data
-args.lr1   = 0.001
-args.flr1  = 0.0001
-args.lr2   = 0.001 
-args.flr2  = 0.0001
-
-model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 128], hidden1_2 = 128, Zdim_2 = 10,
-               layer_d_2 = [10, 128], hidden2_2 = 128, args = args, ground_truth = label_ground_truth,
-               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Gaussian1", cycle = 1,
-               attention_loss = "Eucli" )
+model =  DCCA_missing( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
+                       hidden2_1 = 128, layer_e_2 = [Nfeature2, 128], hidden1_2 = 128, Zdim_2 = 10,
+                       layer_d_2 = [10, 128], hidden2_2 = 128, args = args, ground_truth = label_ground_truth,
+                       ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Gaussian1", cycle = 1,
+                       attention_loss = "Eucli" )
 ```
 
 Note:
