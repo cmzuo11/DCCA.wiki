@@ -13,6 +13,7 @@ The preprocessing step is the same as [cellMix dataset from SNARE seq technology
 library('MOFA2')
 library('Seurat')
 library('aricode')
+source(./DCCA/Processing_data.R)
 ```
 #### Preprocessing
 ```
@@ -79,7 +80,7 @@ sourceCpp("./Utilities/matrix_multiplication.cpp")
 ```
 #### Preprocessing
 ```
-data      = list(RNA = scRNA_data[match(HVGs, row.names(scRNA_data)),], 
+data      = list(RNA  = scRNA_data[match(HVGs, row.names(scRNA_data)),], 
                  ATAC = scATAC_data[match(nearby_loci, row.names(scATAC_data)),])
 scAI_outs = create_scAIobject(raw.data = data, do.sparse = F)
 scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minCells = 10, 
