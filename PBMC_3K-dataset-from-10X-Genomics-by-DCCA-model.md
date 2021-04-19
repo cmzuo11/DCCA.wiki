@@ -14,15 +14,19 @@ library('Seurat')
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
 
 # Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
+
 Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 10, remove_HK = F) # remove housekeeping genes
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1500) # select 500 HVGs by 'vst' 
 
-# Select all peaks within 100kbp upstream and gene body of HVGs for human
+# Select all peaks within 100kbp upstream and gene body of HVG
+
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
 
 # Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
+
 used_rna  = scRNA_data[match(HVGs, row.names(scRNA_data)),]
 used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
+
 write.table(used_rna, file = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
 write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
 
@@ -35,11 +39,15 @@ python Main_SNARE_seq.py # The program will read two-omics, create a neural netw
 #### 1. create a neural network structure based on input two-omics data:
 
 ```
-model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 5000, 2500, 1000, 128], hidden1_2 = 128, Zdim_2 = 10,
-               layer_d_2 = [10], hidden2_2 = 10, args = args, ground_truth = label_ground_truth,
-               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 3, 
-               attention_loss = "Eucli" )
+args.lr1  = 0.01
+args.flr1 = 0.001
+args.lr2  = 0.05
+args.flr2 = 0.001
+model     =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
+                   hidden2_1 = 128, layer_e_2 = [Nfeature2, 5000, 2500, 1000, 128], hidden1_2 = 128, Zdim_2 = 10,
+                   layer_d_2 = [10], hidden2_2 = 10, args = args, ground_truth = label_ground_truth,
+                   ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 3, 
+                   attention_loss = "Eucli" )
 ```
 
 Note:
@@ -87,6 +95,7 @@ color_PBMC    = c("CD14 Mono"="#B97E4C", "CD16 Mono"="#A061E2", "B intermediate"
                   "B naive"= "#33A02C" ,"CD4 Naive"="#D0021B", "CD4 TCM"="#F5A623", "CD4 TEM"="#517E1E", "CD8 Naive"="#686BEC",
                   "CD8 TEM" = "dodgerblue", "cDC2" = "tomato2", "gdT" = "#BF43D9", "MAIT" = "palegreen", "NK"="cyan2", 
                   "pDC" = "chocolate1", "Treg" ="plum2" )
+
 Plot_umap_embeddings('./Example_test/scRNA-latent.csv', './Example_test/scATAC-latent.csv', 
                      './Example_test/cell_metadata.txt','./Example_test/Latent_umap.pdf',
                      color_PBMC )
@@ -121,13 +130,13 @@ cell_speci_net = Generate_cell_type_regulon(Infer_net)
 
 ```
 regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, Seurat_obj[["Cell_type"]])
+Norma_acti_data        = NormalizeData(regulon_activity_cells, 0, 1)
 
-Norma_acti_data = NormalizeData(regulon_activity_cells, 0, 1)
+unique_cls      = unique(Seurat_obj[["Cell_type"]])
 sum_activity    = NULL
-unique_cls      = unique(cell_cluster)
 for(zz in 1:length(unique_cls))
 {
-  sum_activity = cbind(sum_activity, apply(Norma_acti_data[,which(cell_ss==unique_cls[zz])], 1, median))
+  sum_activity = cbind(sum_activity, apply(Norma_acti_data[,which(cell_ss==unique_cls[zz])], 1, mean))
 }
 
 row.names(sum_activity) = unique_tfs
@@ -136,8 +145,7 @@ colnames(sum_activity)  = unique_cls
 my_sample_col            = data.frame(  Label = unique_cls)
 row.names(my_sample_col) = unique_cls
 
-bk = c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
-
+bk         = c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
 ann_colors = list( Label = color_PBMC )
 
 pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row",
@@ -148,4 +156,4 @@ pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row",
                  colorRampPalette(colors = c("white","tomato2"))(length(bk)/2)), breaks=bk )
 ````
 
-![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/DCCA_TF_activity_median.png)
+![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/DCCA_ridge_regulon_activity_mean.png)
