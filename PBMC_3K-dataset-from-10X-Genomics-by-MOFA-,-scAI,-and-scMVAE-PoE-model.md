@@ -76,8 +76,6 @@ scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minC
                           minCounts = NULL, maxCounts = NULL, libararyflag = TRUE, logNormalize = TRUE)
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
-scAI_outs@var.features[[1]] = row.names(scAI_outs@norm.data[[1]])
-scAI_outs@var.features[[2]] = row.names(scAI_outs@norm.data[[2]])
 used_data1 = scAI_outs@raw.data[[1]][match(scAI_outs@var.features[[1]], row.names(scAI_outs@raw.data[[1]])),]
 used_data2 = scAI_outs@raw.data[[2]][match(scAI_outs@var.features[[2]], row.names(scAI_outs@raw.data[[2]])),]
 
