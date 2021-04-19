@@ -4,26 +4,32 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ## Preprocessing steps (R script)
 
-#### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the 10X Genomics with the [link](https://www.10xgenomics.com/resources/datasets/pbmc-from-a-healthy-donor-no-cell-sorting-3-k-1.0.0)
+### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the 10X Genomics with the [link](https://www.10xgenomics.com/resources/datasets/pbmc-from-a-healthy-donor-no-cell-sorting-3-k-1.0.0)
 
-#### 2. Feature selection:
+### 2. Feature selection:
+
+#### Load library and functions
 
 ```
 library('Seurat')
+source(./DCCA/Processing_data.R)
+```
 
-source(./DCCA/Processing_data.R) # load our defined functions into R environment
+#### Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
 
-# Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
+```
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 10, remove_HK = F) 
+HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1500) # select 1500 HVGs by 'vst' 
+```
 
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 10, remove_HK = F) # remove housekeeping genes
-HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1500) # select 500 HVGs by 'vst' 
+#### Select all peaks within 100kbp upstream and gene body of HVG
 
-# Select all peaks within 100kbp upstream and gene body of HVG
-
+```
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
+```
 
-# Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
-
+#### Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
+```
 used_rna  = scRNA_data[match(HVGs, row.names(scRNA_data)),]
 used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
 
