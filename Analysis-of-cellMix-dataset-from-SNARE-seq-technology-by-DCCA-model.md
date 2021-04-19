@@ -15,7 +15,7 @@ source(./DCCA/Processing_data.R) # load our defined functions into R environment
 ```
 #### Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
 ```
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # remove housekeeping genes
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) 
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs by 'vst' 
 ```
 #### Select all peaks within 100kbp upstream and gene body of HVGs for human
@@ -30,7 +30,7 @@ write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './
 
 ## Run DCCA model (Python script): 
 
-python [Main_SNARE_seq.py](https://github.com/cmzuo11/DCCA/blob/main/Main_SNARE_seq.py) 
+python Main_SNARE_seq.py # The program will read two-omics, create a neural network, train model, save model, predict and save results  
 
 ### 1. create a neural network structure based on input two-omics data:
 
