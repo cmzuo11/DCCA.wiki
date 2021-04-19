@@ -134,30 +134,7 @@ cell_speci_net = Generate_cell_type_regulon(Infer_net)
 
 ```
 regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, Seurat_obj[["Cell_type"]])
-Norma_acti_data        = Scale_data(regulon_activity_cells) # scale data into (0,1)
-
-unique_cls      = unique(Seurat_obj[["Cell_type"]])
-sum_activity    = NULL
-for(zz in 1:length(unique_cls))
-{
-  sum_activity = cbind(sum_activity, apply(Norma_acti_data[,which(cell_ss==unique_cls[zz])], 1, mean))
-}
-
-row.names(sum_activity) = unique_tfs
-colnames(sum_activity)  = unique_cls
-
-my_sample_col            = data.frame(  Label = unique_cls)
-row.names(my_sample_col) = unique_cls
-
-bk         = c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
-ann_colors = list( Label = color_PBMC )
-
-pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row", 
-         annotation_col = my_sample_col, annotation_colors = ann_colors,
-         show_rownames=T, treeheight_row = F, fontsize_row = 7, clustering_distance_rows = "euclidean",
-         fontsize_col = 10, show_colnames = F,angle_col = 90, main="", cex.main=2,
-         color=c(colorRampPalette(colors = c("dodgerblue","white"))(length(bk)/2),
-                 colorRampPalette(colors = c("white","tomato2"))(length(bk)/2)), breaks=bk )
+Plot_regulon_activity(regulon_activity_cells, Seurat_obj[["Cell_type"]])
 ````
 
 ![](https://github.com/cmzuo11/DCCA/blob/main/Utilities/DCCA_ridge_regulon_activity_mean.png)
