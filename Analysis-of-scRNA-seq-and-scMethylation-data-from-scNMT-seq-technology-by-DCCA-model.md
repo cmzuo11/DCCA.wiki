@@ -15,7 +15,7 @@ source(./DCCA/Processing_data.R) # load our defined functions into R environment
 
 # Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
 Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 10) 
-HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1000) # select 500 HVGs by 'vst' 
+HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1000) # select 1000 HVGs by 'vst' 
 ```
 
 #### 3. Feature selection for scMethylation in promoter region 
@@ -25,12 +25,13 @@ library(reticulate)
 source_python('./DCCA/utilities.py')
 scMethy_score = utilies$Feature_selection_by_Laplace( scMethy_file, scMethy_order )
 scMethy_hv    = row.names(scMethy_data)[order(scMethy_score, decreasing = T)]
+scMethy_scale = Scale_data(scMethy_data[match(scMethy_hv, row.names(scMethy_data)),], na_rm = T)
 ``` 
 
 ```
 # Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
-write.table(scMethy_data[match(scMethy_hv, row.names(scMethy_data)),], file = './Example_test/scMethylation_SNARE.txt', sep="\t", quote=F)
+write.table(scMethy_scale, file = './Example_test/scMethylation_SNARE.txt', sep="\t", quote=F)
 
 ```
 
