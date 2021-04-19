@@ -15,7 +15,7 @@ source(./DCCA/Processing_data.R) # load our defined functions into R environment
 ```
 #### Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
 ```
-Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 20) # remove housekeeping genes
+Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 20) 
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 2000) # select 2000 HVGs by 'vst' 
 ```
 #### Select all peaks within 100kbp upstream and gene body of HVGs for human
