@@ -35,10 +35,6 @@ python Main_SNARE_seq.py # The program will read two-omics, create a neural netw
 ### 1. create a neural network structure based on input two-omics data:
 
 ```
-args.lr1   =  0.01
-args.flr1  =  0.001
-args.lr2   =  0.005
-args.flr2  =  0.0005
 model      =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
                     hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
                     layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
