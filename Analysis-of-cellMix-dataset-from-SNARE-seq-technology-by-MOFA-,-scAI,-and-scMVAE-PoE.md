@@ -4,19 +4,24 @@ The preprocessing step is the same as [cellMix dataset from SNARE seq technology
 
 ## Run MOFA+ model (R script)
 
-#### 1. Install MOFA+ based on [instructions](https://biofam.github.io/MOFA2/installation.html) 
+### 1. Install MOFA+ based on [instructions](https://biofam.github.io/MOFA2/installation.html) 
 
-#### 2. Run MOFA+ model with the following code:
+### 2. Run MOFA+ model with the following code:
 
+#### Load libraries 
 ```
 library('MOFA2')
 library('Seurat')
-
+library('aricode')
+```
+#### Preprocessing
+```
 rna_norm  = Normalized_data_by_seurat(scRNA_data[match(HVGs, row.names(scRNA_data)),])
 atac_data = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
 doubleExp = list("RNA" = rna_norm, "ATAC" = atac_data)
-
-# parameters setting
+```
+#### parameters setting
+```
 mofa                   = create_mofa(doubleExp)
 model_opts             = get_default_model_options(mofa)
 model_opts$num_factors = 4
@@ -24,32 +29,38 @@ train_opts             = get_default_training_options(mofa)
 mofa                   = prepare_mofa( object           = mofa,
                                        model_options    = model_opts,
                                        training_options = train_opts )
+```
+#### run mofa
+```
+mofa                   = run_mofa(mofa) 
 
-mofa        = run_mofa(mofa) # run mofa
-latent_data = get_factors(mofa, factors = "all", as.data.frame = FALSE) # get latent code for further visualization
+# get latent code for further visualization
+latent_data            = get_factors(mofa, factors = "all", as.data.frame = FALSE) 
 
-clusters    = cluster_samples(mofa, k = 4 ) # predict cell clusters
+# predict cell clusters
+clusters               = cluster_samples(mofa, k = 4 ) 
 
-#calculate ARI and NMI
-library('aricode')
+# calculate ARI and NMI
 ARI(Seurat_obj[["Cell_type"]], clusters$cluster) 
 NMI(Seurat_obj[["Cell_type"]], clusters$cluster)
 
-#impute two-omics data
-mofa            = impute(mofa,views = "all", groups = "all", factors = "all", add_intercept = TRUE)
-RNA_imputation  = mofa@imputed_data$RNA$group1$mean
-ATAC_imputation = mofa@imputed_data$ATAC$group1$mean
-  
-save(mofa, file = "CellMixture_mofa2.RData" ) # save model to reproduce results
+# impute two-omics data
+mofa                   = impute(mofa,views = "all", groups = "all", factors = "all", add_intercept = TRUE)
+RNA_imputation         = mofa@imputed_data$RNA$group1$mean
+ATAC_imputation        = mofa@imputed_data$ATAC$group1$mean
+
+# save model to reproduce results
+save(mofa, file = "CellMixture_mofa2.RData" ) 
 
 ``` 
 
 ## Run scAI model (R script)
 
-#### 1. Install scAI based on [instructions](https://github.com/sqjin/scAI) 
+### 1. Install scAI based on [instructions](https://github.com/sqjin/scAI) 
 
-#### 2. Run scAI model with the following code:
+### 2. Run scAI model with the following code:
 
+#### Load libraries 
 ```
 library(scAI)
 library(dplyr)
@@ -64,24 +75,19 @@ library("ggplot2")
 
 # After installing scAI, I have an error regarding matrix multiply. scAI works when using the following code. 
 If you don't have an error, please don't perform it
-
 sourceCpp("./Utilities/matrix_multiplication.cpp")
-
+```
+#### Preprocessing
+```
 data      = list(RNA = scRNA_data[match(HVGs, row.names(scRNA_data)),], 
                  ATAC = scATAC_data[match(nearby_loci, row.names(scATAC_data)),])
 scAI_outs = create_scAIobject(raw.data = data, do.sparse = F)
-
-# filter out some cells and features for each dataset
 scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minCells = 10, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = TRUE, logNormalize = TRUE)
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
-scAI_outs@var.features[[1]] = row.names(scAI_outs@norm.data[[1]])
-scAI_outs@var.features[[2]] = row.names(scAI_outs@norm.data[[2]])
-used_data1 = scAI_outs@raw.data[[1]][match(scAI_outs@var.features[[1]], row.names(scAI_outs@raw.data[[1]])),]
-used_data2 = scAI_outs@raw.data[[2]][match(scAI_outs@var.features[[2]], row.names(scAI_outs@raw.data[[2]])),]
-
-# run scAI
+```
+#### run scAI
 scAI_outs  = run_scAI(scAI_outs, K = 4, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
 
 # predict cell clusters
@@ -100,9 +106,9 @@ save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model to reproduce resu
 
 ## Run scMVAE-PoE model (Python script)
 
-#### 1. Install scMVAE based on [instructions](https://github.com/cmzuo11/scMVAE) 
+### 1. Install scMVAE based on [instructions](https://github.com/cmzuo11/scMVAE) 
 
-#### 2. Run scMVAE-PoE model with the following code:
+### 2. Run scMVAE-PoE model with the following code:
 
 ```
 # creat neural network for scMVAE-PoE
