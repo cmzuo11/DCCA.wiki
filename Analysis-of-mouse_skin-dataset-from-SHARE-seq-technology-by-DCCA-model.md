@@ -33,10 +33,6 @@ write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './
 ### 1. create a neural network structure based on input two-omics data:
 
 ```
-args.lr1   =  0.005
-args.flr1  =  0.0005
-args.lr2   =  0.01
-args.flr2  =  0.001
 model      =  DCCA( layer_e_1 = [Nfeature1, 1000, 128], hidden1_1 = 128, Zdim_1 = 20, layer_d_1 = [20, 128, 1000],
                     hidden2_1 = 1000, layer_e_2 = [Nfeature2, 10000, 5000, 1000, 128], hidden1_2 = 128, Zdim_2 = 20,
                     layer_d_2 = [20], hidden2_2 = 20, args = args, ground_truth = None,
