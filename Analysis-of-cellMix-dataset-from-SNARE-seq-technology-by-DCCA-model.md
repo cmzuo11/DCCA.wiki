@@ -30,8 +30,7 @@ write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './
 
 ## Run DCCA model (Python script): 
 
-python Main_SNARE_seq.py # The program will read two-omics, create a neural network, train model, save model, predict and save results  
-
+python [Main_SNARE_seq.py](https://github.com/cmzuo11/DCCA/blob/main/Main_SNARE_seq.py)
 ### 1. create a neural network structure based on input two-omics data:
 
 ```
