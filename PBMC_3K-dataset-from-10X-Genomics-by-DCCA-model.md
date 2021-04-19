@@ -4,7 +4,7 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ## Preprocessing steps (R script)
 
-### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the 10X Genomics with the [link](https://www.10xgenomics.com/resources/datasets/pbmc-from-a-healthy-donor-no-cell-sorting-3-k-1.0.0)
+### 1. Download the raw count files for two-omics data from the 10X Genomics with the [link](https://www.10xgenomics.com/resources/datasets/pbmc-from-a-healthy-donor-no-cell-sorting-3-k-1.0.0)
 
 ### 2. Feature selection:
 
@@ -42,7 +42,7 @@ write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quo
 
 python Main_SNARE_seq.py # The program will read two-omics, create a neural network, train model, save model, predict and save results  
 
-#### 1. create a neural network structure based on input two-omics data:
+### 1. create a neural network structure based on input two-omics data:
 
 ```
 args.lr1  = 0.01
@@ -66,25 +66,25 @@ Note:
 
 (4). 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
-#### 2. Model fitting
+### 2. Model fitting
 
 ``` 
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 ```
 
-#### 3. Save model
+### 3. Save model
 
 ```
 save_checkpoint(model, model_file ) 
 ```
 
-#### 4. Load model to reproduce the result
+### 4. Load model to reproduce the result
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
 
-#### 5. Predict cell clusters based on latent features by K-means 
+### 5. Predict cell clusters based on latent features by K-means 
 
 ```
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
@@ -94,7 +94,7 @@ cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 
 ### Visualization
 
-Generating UMAP visualization based on latent features of two-omics data:
+#### Generating UMAP visualization based on latent features of two-omics data:
 
 ```
 color_PBMC    = c("CD14 Mono"="#B97E4C", "CD16 Mono"="#A061E2", "B intermediate"="#E5E02F", "B memory"="#5DB8EA", 
@@ -154,7 +154,7 @@ row.names(my_sample_col) = unique_cls
 bk         = c(seq(0,0.5,by=0.01),seq(0.51, 1, by=0.01))
 ann_colors = list( Label = color_PBMC )
 
-pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row",
+pheatmap(sum_activity, cluster_rows = T, cluster_cols =F, scale="row", 
          annotation_col = my_sample_col, annotation_colors = ann_colors,
          show_rownames=T, treeheight_row = F, fontsize_row = 7, clustering_distance_rows = "euclidean",
          fontsize_col = 10, show_colnames = F,angle_col = 90, main="", cex.main=2,
