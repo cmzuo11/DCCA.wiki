@@ -35,7 +35,6 @@ used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
 
 write.table(used_rna, file  = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
 write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
-
 ```
 
 ## Run DCCA model (Python script): 
