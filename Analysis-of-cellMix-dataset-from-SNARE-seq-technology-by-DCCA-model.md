@@ -4,40 +4,46 @@ After the successful installation of the DCCA model on your server, you can use 
 
 ## Preprocessing steps (R script)
 
-#### 1. Before running the DCCA model, you can download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
+### 1. Download the raw count files for two-omics data from the GEO database under accession number: [GSE126074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074)
 
-#### 2. Feature selection:
+### 2. Feature selection:
 
+#### Load library and function into R environment
 ```
 library('Seurat')
-
 source(./DCCA/Processing_data.R) # load our defined functions into R environment
-
-# Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
+```
+#### Select the highly variable genes (HVGs) by 'vst' based on scRNA-seq data 
+```
 Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 4, remove_HK = T) # remove housekeeping genes
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 500) # select 500 HVGs by 'vst' 
-
-# Select all peaks within 100kbp upstream and gene body of HVGs for human
+```
+#### Select all peaks within 100kbp upstream and gene body of HVGs for human
+```
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
-
-# Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
+```
+#### Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
+```
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
 write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
-
 ```
 
 ## Run DCCA model (Python script): 
 
 python Main_SNARE_seq.py # The program will read two-omics, create a neural network, train model, save model, predict and save results  
 
-#### 1. create a neural network structure based on input two-omics data:
+### 1. create a neural network structure based on input two-omics data:
 
 ```
-model =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
-               hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
-               layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
-               ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
-               attention_loss = "Eucli" )
+args.lr1   =  0.01
+args.flr1  =  0.001
+args.lr2   =  0.005
+args.flr2  =  0.0005
+model      =  DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 4, layer_d_1 = [4, 128],
+                    hidden2_1 = 128, layer_e_2 = [Nfeature2, 1500, 128], hidden1_2 = 128, Zdim_2 = 4,
+                    layer_d_2 = [4], hidden2_2 = 4, args = args, ground_truth = label_ground_truth,
+                    ground_truth1 = label_ground_truth, Type_1 = "NB", Type_2 = "Bernoulli", cycle = 1,
+                    attention_loss = "Eucli" )
 ```
 
 Note:
@@ -50,25 +56,25 @@ Note:
 
 (4). 'Type_1' and 'Type_2' indicate the likelihood function of scRNA-seq and scATAC-seq data. 
 
-#### 2. Model fitting
+### 2. Model fitting
 
 ``` 
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 ```
 
-#### 3. Save model
+### 3. Save model
 
 ```
 save_checkpoint(model, model_file ) 
 ```
 
-#### 4. Load model to reproduce the result
+### 4. Load model to reproduce the result
 
 ```
 model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
 
-#### 5. Predict cell clusters based on latent features by K-means 
+### 5. Predict cell clusters based on latent features by K-means 
 
 ```
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
