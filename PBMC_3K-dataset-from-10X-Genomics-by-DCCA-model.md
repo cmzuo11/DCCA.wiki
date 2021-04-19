@@ -22,7 +22,7 @@ Seurat_obj = Create_Seurat_from_scRNA(scRNA_data, nDim = 10, remove_HK = F)
 HVGs       = Select_HVGs_from_scRNA(Seurat_obj, selection.method = 'vst', nfeatures = 1500) # select 1500 HVGs by 'vst' 
 ```
 
-#### Select all peaks within 100kbp upstream and gene body of HVG
+#### Select all peaks within 100kbp upstream and gene body of HVGs
 
 ```
 nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 100000, species = "human")  
@@ -33,7 +33,7 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 
 used_rna  = scRNA_data[match(HVGs, row.names(scRNA_data)),]
 used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
 
-write.table(used_rna, file = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
+write.table(used_rna, file  = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
 write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
 
 ```
