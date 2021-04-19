@@ -134,7 +134,7 @@ cell_speci_net = Generate_cell_type_regulon(Infer_net)
 
 ```
 regulon_activity_cells = Regulon_activity(cell_speci_net, rna_data, Seurat_obj[["Cell_type"]])
-Norma_acti_data        = NormalizeData(regulon_activity_cells, 0, 1)
+Norma_acti_data        = Scale_data(regulon_activity_cells) # scale data into (0,1)
 
 unique_cls      = unique(Seurat_obj[["Cell_type"]])
 sum_activity    = NULL
