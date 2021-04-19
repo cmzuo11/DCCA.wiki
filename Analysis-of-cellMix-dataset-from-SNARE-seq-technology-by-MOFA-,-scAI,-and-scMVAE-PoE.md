@@ -20,7 +20,7 @@ rna_norm  = Normalized_data_by_seurat(scRNA_data[match(HVGs, row.names(scRNA_dat
 atac_data = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
 doubleExp = list("RNA" = rna_norm, "ATAC" = atac_data)
 ```
-#### parameters setting
+#### Parameters setting
 ```
 mofa                   = create_mofa(doubleExp)
 model_opts             = get_default_model_options(mofa)
@@ -30,7 +30,7 @@ mofa                   = prepare_mofa( object           = mofa,
                                        model_options    = model_opts,
                                        training_options = train_opts )
 ```
-#### run mofa
+#### Run mofa
 ```
 mofa                   = run_mofa(mofa) 
 
@@ -87,7 +87,8 @@ scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minC
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
 ```
-#### run scAI
+#### Run scAI
+```
 scAI_outs  = run_scAI(scAI_outs, K = 4, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
 
 # predict cell clusters
