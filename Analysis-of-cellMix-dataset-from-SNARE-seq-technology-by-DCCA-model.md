@@ -55,6 +55,7 @@ Note:
 ### 2. Model fitting
 
 ``` 
+# 90% of dataset was used for training, and 10% of dataset was used for testing
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
 ```
 
