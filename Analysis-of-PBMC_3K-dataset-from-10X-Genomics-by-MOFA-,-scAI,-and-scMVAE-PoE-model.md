@@ -76,8 +76,6 @@ scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minC
                           minCounts = NULL, maxCounts = NULL, libararyflag = TRUE, logNormalize = TRUE)
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
-used_data1 = scAI_outs@raw.data[[1]][match(scAI_outs@var.features[[1]], row.names(scAI_outs@raw.data[[1]])),]
-used_data2 = scAI_outs@raw.data[[2]][match(scAI_outs@var.features[[2]], row.names(scAI_outs@raw.data[[2]])),]
 
 # run scAI
 scAI_outs  = run_scAI(scAI_outs, K = 10, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
@@ -118,8 +116,8 @@ model  = scMVAE_POE ( encoder_1       = [Nfeature, 128], hidden_1        = 128,
 
 # model training
 train( args, adata, infer_data, model, train_index, test_index, lib_mean, lib_var, 
-       lib_mean1, lib_var1, adata.obs['Group'], 0.0001, 1, "ZINB", "ZINB", device, 
-       scale_factor = 4 )
+       lib_mean1, lib_var1, adata.obs['Group'], 0.001, 1, "ZINB", "ZINB", device, 
+       scale_factor = 1 )
 
 # save model
 save_checkpoint(model, "PoE_pbmc.pth.tar")
