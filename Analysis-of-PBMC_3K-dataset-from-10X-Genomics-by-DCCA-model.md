@@ -42,10 +42,6 @@ write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quo
 ### 1. create a neural network structure based on input two-omics data:
 
 ```
-args.lr1  = 0.01
-args.flr1 = 0.001
-args.lr2  = 0.05
-args.flr2 = 0.001
 model     = DCCA( layer_e_1 = [Nfeature1, 128], hidden1_1 = 128, Zdim_1 = 10, layer_d_1 = [10, 128],
                   hidden2_1 = 128, layer_e_2 = [Nfeature2, 5000, 2500, 1000, 128], hidden1_2 = 128, Zdim_2 = 10,
                   layer_d_2 = [10], hidden2_2 = 10, args = args, ground_truth = label_ground_truth,
