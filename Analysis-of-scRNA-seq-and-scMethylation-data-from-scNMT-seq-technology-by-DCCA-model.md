@@ -83,6 +83,12 @@ model_new = load_checkpoint( model_file , model, args.use_cuda )
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 ``` 
 
+#### 6. Infer scMethylation from scRNA-seq data
+
+```
+recon_ys  = model.inference_other_from_rna( total_loader_r )
+```
+
 ## Results (R script)
 
 ### Visualization
