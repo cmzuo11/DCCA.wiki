@@ -39,6 +39,8 @@ write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quo
 
 ## Run DCCA model (Python script): 
 
+python [Main_PBMC_3k.py](https://github.com/cmzuo11/DCCA/blob/main/Example_test/Main_PBMC_3k.py)
+
 ### 1. create a neural network structure based on input two-omics data:
 
 ```
