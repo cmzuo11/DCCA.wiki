@@ -29,6 +29,7 @@ write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './
 ```
 
 ## Run DCCA model (Python script): 
+python [Main_Share_seq.py](https://github.com/cmzuo11/DCCA/blob/main/Example_test/Main_Share_seq.py)
 
 ### 1. create a neural network structure based on input two-omics data:
 
