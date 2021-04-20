@@ -31,9 +31,10 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 
 #### Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 ```
 used_rna  = scRNA_data[match(HVGs, row.names(scRNA_data)),]
-used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
-
 write.table(used_rna, file  = './Example_test/scRNA_seq_10X.tsv', sep="\t", quote=F)
+
+used_atac = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
+used_atac[which(used_atac>0)] = 1
 write.table(used_atac, file = './Example_test/scATAC_seq_10X.txt', sep="\t", quote=F)
 ```
 
@@ -76,7 +77,7 @@ save_checkpoint(model, model_file )
 ### 4. Load model to reproduce the result
 
 ```
-model_new = load_checkpoint( model_file , model, args.use_cuda )
+model_new                = load_checkpoint( model_file , model, args.use_cuda )
 ```
 
 ### 5. Predict cell clusters based on latent features by K-means 
@@ -84,6 +85,11 @@ model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 ``` 
+
+### 6. Generate scATAC-seq data from scRNA-seq data
+```
+recon_atac               = model.inference_other_from_rna( test_loader )
+```
 
 ## Results (R script)
 
