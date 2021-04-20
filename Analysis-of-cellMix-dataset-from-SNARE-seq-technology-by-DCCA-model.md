@@ -58,7 +58,7 @@ Note:
 ``` 
 # 90% of dataset was used for training, and 10% of dataset was used for testing
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" ) 
-# NMI_score1 and ARI_score1 indicate the scRNA-seq, and NMI_score2 and ARI_score2 indicate scATAC-seq data. Four metrics are calculated bsaed on predicted cell clusters based on the latent features by K-means and true cell types.
+# NMI_score1 and ARI_score1 indicate the clustering score of scRNA-seq, and NMI_score2 and ARI_score2 indicate the clustering score of scATAC-seq data. Four metrics are calculated bsaed on predicted cell clusters based on latent features by K-means and true cell types.
 ```
 
 ### 3. Save model
