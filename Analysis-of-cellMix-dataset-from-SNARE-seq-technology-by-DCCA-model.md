@@ -25,7 +25,9 @@ nearby_loci, df_genes_loci = Select_Loci_by_vargenes(HVGs, scATAC_data, width = 
 #### Save scRNA-seq (HVGs * cells) and scATAC-seq (nearby_loci * cells) data 
 ```
 write.table(scRNA_data[match(HVGs, row.names(scRNA_data)),], file = './Example_test/scRNA_seq_SNARE.tsv', sep="\t", quote=F)
-write.table(scATAC_data[match(nearby_loci, row.names(scATAC_data)),], file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
+scATAC_used                       = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
+scATAC_used[which(scATAC_used>0)] = 1
+write.table(scATAC_used, file = './Example_test/scATAC_seq_SNARE.txt', sep="\t", quote=F)
 ```
 
 ## Run DCCA model (Python script): 
@@ -56,6 +58,7 @@ Note:
 ``` 
 # 90% of dataset was used for training, and 10% of dataset was used for testing
 NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" ) 
+# NMI_score1 and ARI_score1 indicate the scRNA-seq, and NMI_score2 and ARI_score2 indicate scATAC-seq data. Four metrics are calculated bsaed on predicted cell clusters based on the latent features by K-means and true cell types.
 ```
 
 ### 3. Save model
