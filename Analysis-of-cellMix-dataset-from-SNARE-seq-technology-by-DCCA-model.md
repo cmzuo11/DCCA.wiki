@@ -55,7 +55,7 @@ Note:
 
 ``` 
 # 90% of dataset was used for training, and 10% of dataset was used for testing
-NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" )
+NMI_score1, ARI_score1, NMI_score2, ARI_score2  =  model.fit_model(train_loader, test_loader, total_loader, "RNA" ) 
 ```
 
 ### 3. Save model
@@ -75,6 +75,12 @@ model_new = load_checkpoint( model_file , model, args.use_cuda )
 ```
 cluster_rna, cluster_epi = model.predict_cluster_by_kmeans(total_loader)
 ``` 
+
+### 6. Generate scATAC-seq data from scRNA-seq data
+
+```
+recon_atac   = model.inference_other_from_rna( test_loader )
+```
 
 ## Results (R script)
 
