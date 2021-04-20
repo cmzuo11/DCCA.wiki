@@ -1,6 +1,6 @@
 ## Preprocessing steps (R script)
 
-The preprocessing step is the same as [cellMix dataset from SNARE seq technology by DCCA model](https://github.com/cmzuo11/DCCA/wiki/cellMix-dataset-from-SNARE-seq-technology-by-DCCA-model)
+The preprocessing step is the same as [cellMix dataset from SNARE seq technology by DCCA model](https://github.com/cmzuo11/DCCA/wiki/Analysis-of-cellMix-dataset-from-SNARE-seq-technology-by-DCCA-model)
 
 ## Run MOFA+ model (R script)
 
@@ -74,8 +74,8 @@ library("RcppArmadillo")
 library("RcppEigen")
 library("ggplot2")
 
-# After installing scAI, I have an error regarding matrix multiply. scAI works when using the following code. 
-If you don't have an error, please don't perform it
+# After installing scAI, I have an error regarding matrix multiply. When I source the following code, scAI works. 
+# If you don't have an error, please don't perform it
 sourceCpp("./Utilities/matrix_multiplication.cpp")
 ```
 #### Preprocessing
@@ -83,25 +83,28 @@ sourceCpp("./Utilities/matrix_multiplication.cpp")
 data      = list(RNA  = scRNA_data[match(HVGs, row.names(scRNA_data)),], 
                  ATAC = scATAC_data[match(nearby_loci, row.names(scATAC_data)),])
 scAI_outs = create_scAIobject(raw.data = data, do.sparse = F)
-scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minCells = 10, 
+scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = TRUE, logNormalize = TRUE)
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
+scAI_outs@var.features[[1]] = row.names(scAI_outs@norm.data[[1]])
+scAI_outs@var.features[[2]] = row.names(scAI_outs@norm.data[[2]])
+
 ```
 #### Run scAI
 ```
-scAI_outs  = run_scAI(scAI_outs, K = 4, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
+scAI_outs     = run_scAI(scAI_outs, K = 4, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
 
 # predict cell clusters
-Clusterss  = identify_Clusters(scAI_outs, K = 4 )  
+Clusterss     = identify_Clusters(scAI_outs, K = 4 )  
 
 # aggregated scATAC-seq data
-scAI_outs = getAggregatedData(scAI_outs, group = Clusterss)
-atac_agrr = scAI_outs@agg.data 
+scAI_outs     = getAggregatedData(scAI_outs, group = Clusterss)
+atac_agrr     = scAI_outs@agg.data 
 
 # latent features for further visualization
 latent_matrix = t(scAI_outs@fit$H) 
-scAI_outs = reducedDims(scAI_outs, method = "umap", dim.use = NULL)
+scAI_outs     = reducedDims(scAI_outs, method = "umap", dim.use = NULL)
 
 save(scAI_outs, file = "CellMixture_scAI.RData" ) # save model to reproduce results
 ```
@@ -138,6 +141,9 @@ save_checkpoint(model, "PoE_cell.pth.tar")
 load_checkpoint( './PoE_cell.pth.tar', model, device)
 
 # get the training results
-latent_z, recon_x1, norm_x1, recon_x_2, norm_x2 = model.Denoise_batch(total_loader) # latent_z for the joint-learning features
+latent_z, recon_x1, norm_x1, recon_x_2, norm_x2 = model.Denoise_batch(total_loader) 
+
+# latent_z for clustering and visualization
+
 
 ```
