@@ -17,14 +17,13 @@ source(./DCCA/Processing_data.R)
 ```
 #### Preprocessing
 ```
-rna_norm        = Normalized_data_by_seurat(scRNA_data[match(HVGs, row.names(scRNA_data)),])
-atac_data       = scATAC_data[match(nearby_loci, row.names(scATAC_data)),]
+# convert peak count data into gene-activity data 
+gtf_file               = paste0("/sibcb1/chenluonanlab6/zuochunman/Reference/","hg38_annotation.gtf")
+activity.matrix        = CreateGeneActivityMatrix(peak.matrix = peaks, annotation.file = gtf_file, 
+                                                  seq.levels = paste0("chr",c(1:19, "X", "Y")), 
+                                                  upstream = 2000, verbose = TRUE)
 
-gtf_file        = paste0("/sibcb1/chenluonanlab6/zuochunman/Reference/","hg38_annotation.gtf")
-activity.matrix = CreateGeneActivityMatrix(peak.matrix = peaks, annotation.file = gtf_file, 
-                                           seq.levels = paste0("chr",c(1:19, "X", "Y")), upstream = 2000, verbose = TRUE)
-
-doubleExp = list("RNA" = rna_norm, "ATAC" = activity.matrix)
+doubleExp              = list("RNA"  = scRNA_data[match(HVGs, row.names(scRNA_data)),], "ATAC" = activity.matrix)
 ```
 #### Parameters setting
 ```
