@@ -1,6 +1,6 @@
 ## Preprocessing steps (R script)
 
-The preprocessing step is the same as [PBMC_3K dataset from 10X Genomics by DCCA model](https://github.com/cmzuo11/DCCA/wiki/PBMC_3K-dataset-from-10X-Genomics-by-DCCA-model)
+The preprocessing step is the same as [PBMC_3K dataset from 10X Genomics by DCCA model](https://github.com/cmzuo11/DCCA/wiki/Analysis-of-PBMC_3K-dataset-from-10X-Genomics-by-DCCA-model)
 
 ## Run MOFA+ model (R script)
 
