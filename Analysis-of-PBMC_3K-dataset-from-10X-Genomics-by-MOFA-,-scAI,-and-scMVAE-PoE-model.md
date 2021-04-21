@@ -77,6 +77,9 @@ scAI_outs = preprocessing(scAI_outs, assay = list("RNA"), minFeatures = 10, minC
 scAI_outs = preprocessing(scAI_outs, assay = list("ATAC"), minFeatures = 3, minCells = 3, 
                           minCounts = NULL, maxCounts = NULL, libararyflag = FALSE, logNormalize = FALSE)
 
+scAI_outs@var.features[[1]] = row.names(scAI_outs@norm.data[[1]])
+scAI_outs@var.features[[2]] = row.names(scAI_outs@norm.data[[2]])
+
 # run scAI
 scAI_outs  = run_scAI(scAI_outs, K = 10, do.fast = TRUE, hvg.use1 = TRUE, hvg.use2 = TRUE) 
 
@@ -127,5 +130,7 @@ load_checkpoint( './PoE_cell.pth.tar', model, device)
 
 # get the training results
 latent_z, recon_x1, norm_x1, recon_x_2, norm_x2 = model.Denoise_batch(total_loader) # latent_z for the joint-learning features
+
+# latent_z for clustering and visualization
 
 ```
